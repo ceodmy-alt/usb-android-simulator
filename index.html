@@ -1,19 +1,70 @@
 <!doctype html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>USB Android Web Simulator</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Android USB Control Panel</title>
 <style>
-:root{font-family:Inter,system-ui,Arial,sans-serif;color:#eaf2ff;background:#0b1220}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172b45,#0b1220 60%);min-height:100vh}.wrap{max-width:1100px;margin:auto;padding:24px}.top{display:flex;align-items:center;gap:14px;margin-bottom:24px}.logo{font-size:28px;background:#123b2b;border:1px solid #25694c;border-radius:16px;padding:12px}.top h1{font-size:clamp(22px,4vw,34px);margin:0}.top p{margin:5px 0 0;color:#9cb2ca}.layout{display:grid;grid-template-columns:340px 1fr;gap:18px}.card{background:#111d2d;border:1px solid #26374d;border-radius:20px;padding:20px;box-shadow:0 12px 30px #0003}.card h2{font-size:18px;margin:0 0 14px}.btn{width:100%;border:0;border-radius:12px;padding:13px 16px;background:#20b879;color:#052215;font-weight:800;cursor:pointer;margin:7px 0}.btn.secondary{background:#24374e;color:#e5efff}.btn:disabled{opacity:.45;cursor:not-allowed}.status{background:#0a1523;border:1px solid #25364c;border-radius:12px;padding:12px;color:#b9cce0;margin:10px 0;min-height:45px}.note{color:#93a9c1;font-size:13px;line-height:1.6}.device{display:flex;align-items:center;justify-content:center;min-height:500px;background:#070c14;border:1px solid #27364b;border-radius:18px;padding:18px}.phone{width:270px;min-height:460px;border:8px solid #263444;border-radius:34px;background:linear-gradient(160deg,#162b45,#08131f);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;position:relative}.phone:before{content:'';position:absolute;top:8px;width:75px;height:8px;border-radius:8px;background:#253548}.screenIcon{font-size:56px;margin-bottom:10px}.phone h3{margin:8px 0}.phone p{font-size:13px;color:#9bb0c7;line-height:1.5}.foot{margin-top:20px;color:#71869e;font-size:12px;text-align:center}.pill{display:inline-block;border-radius:99px;padding:5px 9px;background:#193c2d;color:#76efb5;font-size:12px}.fileRow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px;border-bottom:1px solid #25374b;color:#bcd0e4}.fileRow button{background:#243b52;color:white;border:0;border-radius:8px;padding:8px;cursor:pointer}@media(max-width:800px){.layout{grid-template-columns:1fr}.device{min-height:440px}.wrap{padding:14px}}
-</style></head><body><main class="wrap">
-<header class="top"><div class="logo">🤖</div><div><h1>USB Android Web Simulator</h1><p>Browser-based device connection • No local ADB installation (goal)</p></div></header>
-<div class="layout"><section class="card"><h2>🔌 Device Connection</h2><div class="pill">Prototype • USB permission test</div><button class="btn" id="connect">Connect USB Device</button><button class="btn secondary" id="disconnect" disabled>Disconnect</button><div class="status" id="status">अभी कोई USB डिवाइस चुना नहीं गया है।</div><h2 style="margin-top:20px">📦 APK Install</h2><input id="apk" type="file" accept=".apk,application/vnd.android.package-archive" style="width:100%;color:#aac0d5"><button class="btn secondary" id="apkBtn" disabled>Install APK (integration pending)</button><h2 style="margin-top:20px">💾 PC File Save</h2><input id="file" type="file" style="width:100%;color:#aac0d5"><button class="btn secondary" id="saveBtn">Save file to computer</button><p class="note">यह बटन चुनी हुई फ़ाइल को आपके कंप्यूटर में सेव करने का परीक्षण करता है। फोन के डाउनलोड फ़ोल्डर से सीधे फाइल लेना अभी जोड़ा नहीं गया है।</p></section>
-<section class="card"><h2>📱 Android Screen</h2><div class="device"><div class="phone"><div class="screenIcon">📲</div><h3>Android Device</h3><p id="screenText">फोन USB से जोड़कर Connect दबाएँ। इस प्रोटोटाइप में वास्तविक Android स्क्रीन स्ट्रीम अभी उपलब्ध नहीं है।</p><div style="display:flex;gap:10px;margin-top:12px"><span>◀</span><span>●</span><span>▢</span></div></div></div><p class="note" style="margin-top:12px">USB अनुमति केवल चुने गए डिवाइस के लिए ब्राउज़र से माँगी जाएगी। डिवाइस चुनने की सूची सभी डिवाइस नहीं दिखा सकती; Android ADB interface के लिए WebUSB प्रोटोकॉल इंटीग्रेशन अलग चरण है।</p></section></div>
-<div class="foot">Secure HTTPS required for WebUSB • Chrome / Edge recommended • User permission required</div></main>
-<script>
-const statusEl=document.getElementById('status'), connect=document.getElementById('connect'), disconnect=document.getElementById('disconnect'), apkBtn=document.getElementById('apkBtn');let usbDevice=null;
-connect.addEventListener('click',async()=>{if(!('usb' in navigator)){statusEl.textContent='इस ब्राउज़र में WebUSB उपलब्ध नहीं है। Chrome/Edge का अपडेटेड संस्करण और HTTPS इस्तेमाल करें।';return}try{usbDevice=await navigator.usb.requestDevice({filters:[]});statusEl.textContent=`USB डिवाइस चुना गया: ${usbDevice.productName||'नाम उपलब्ध नहीं'} (Vendor ID ${usbDevice.vendorId}, Product ID ${usbDevice.productId})। यह केवल WebUSB permission चयन है—Android ADB कनेक्शन अभी लागू नहीं है।`;disconnect.disabled=false;apkBtn.disabled=false}catch(e){statusEl.textContent=e.name==='NotFoundError'?'कोई डिवाइस नहीं चुना गया।':`USB अनुमति/कनेक्शन त्रुटि: ${e.message}`}});
-disconnect.addEventListener('click',async()=>{try{if(usbDevice?.opened)await usbDevice.close()}catch{}usbDevice=null;statusEl.textContent='USB डिवाइस डिस्कनेक्ट/चयन हटाया गया।';disconnect.disabled=true;apkBtn.disabled=true});
-apkBtn.addEventListener('click',()=>{const f=document.getElementById('apk').files[0];if(!f){alert('पहले APK फाइल चुनें।');return}alert('APK चुनी गई: '+f.name+'\nअभी वास्तविक Android ADB install प्रक्रिया इंटीग्रेट नहीं हुई है।')});
-document.getElementById('saveBtn').addEventListener('click',()=>{const f=document.getElementById('file').files[0];if(!f){alert('पहले फोटो/PDF/फाइल चुनें।');return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
-</script></body></html>
+:root{color-scheme:dark;font-family:system-ui,Arial,sans-serif;background:#0b1220;color:#eaf2ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b3554,#0b1220 65%);min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:24px}.head{display:flex;gap:14px;align-items:center;margin-bottom:22px}
+.logo{font-size:32px;background:#153b34;padding:13px;border-radius:17px}.head h1{margin:0;font-size:clamp(23px,4vw,34px)}.head p{margin:5px 0;color:#a9bdd3}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:#111e30;border:1px solid #2a405b;border-radius:18px;padding:20px;box-shadow:0 12px 32px #0004}
+h2{font-size:19px;margin:0 0 12px}.muted{color:#a9bdd3;line-height:1.65;font-size:14px}
+.btn{display:block;text-align:center;text-decoration:none;background:#20c486;color:#062317;font-weight:800;padding:14px 16px;border-radius:12px;margin:14px 0}
+.btn.alt{background:#263d59;color:#edf5ff}.tag{display:inline-block;background:#173c30;color:#8af0bd;border-radius:99px;padding:5px 10px;font-size:12px}
+.list{padding-left:20px;color:#d5e3f2;line-height:1.9}.warn{border-left:4px solid #e5a93b;padding:10px 13px;background:#342a18;border-radius:8px;color:#f8dfae;font-size:13px;line-height:1.6}
+.feature{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #293b52}.feature:last-child{border:0}.ico{font-size:22px}
+footer{text-align:center;color:#8196ae;font-size:12px;margin:20px 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:14px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="head"><div class="logo">📱</div><div><h1>Android USB Control Panel</h1><p>अपने USB से जुड़े Android फोन को ब्राउज़र से मैनेज करें</p></div></header>
+<div class="grid">
+<section class="card">
+<span class="tag">मुख्य कंट्रोल पैनल</span>
+<h2 style="margin-top:12px">फोन कनेक्ट करें</h2>
+<p class="muted">वास्तविक USB कनेक्शन, स्क्रीन मिररिंग और फाइल मैनेजमेंट के लिए नीचे दिए WebADB कंट्रोल पैनल को खोलें। यह आपके फोन पर पहले से इंस्टॉल ऐप्स के साथ काम करने के लिए ADB/Scrcpy सुविधाएँ देता है।</p>
+<a class="btn" href="https://app.webadb.com/" target="_blank" rel="noopener noreferrer">Open Android Control Panel ↗</a>
+<a class="btn alt" href="https://yume-chan.github.io/ya-webadb/" target="_blank" rel="noopener noreferrer">Open WebADB Demo ↗</a>
+<div class="warn"><b>महत्वपूर्ण:</b> यह GitHub Pages पेज अभी लॉन्च-पैनल है। लाइव स्क्रीन और कंट्रोल WebADB सेवा में होगा; यह पेज खुद USB/ADB डेटा नहीं संभालता।</div>
+</section>
+<section class="card">
+<h2>उपलब्ध काम</h2>
+<div class="feature"><div class="ico">🖥️</div><div><b>Live Screen / Screen Mirroring</b><div class="muted">फोन की स्क्रीन कंप्यूटर पर देखें, जहाँ WebADB/Scrcpy विकल्प उपलब्ध हो।</div></div></div>
+<div class="feature"><div class="ico">🖱️</div><div><b>Mouse और Keyboard Control</b><div class="muted">स्क्रीन पर क्लिक, स्क्रॉल और टेक्स्ट इनपुट करें।</div></div></div>
+<div class="feature"><div class="ico">📲</div><div><b>पहले से इंस्टॉल ऐप्स</b><div class="muted">फोन में मौजूद ऐप्स खोलने/चलाने के लिए डिवाइस कंट्रोल विकल्प उपयोग करें।</div></div></div>
+<div class="feature"><div class="ico">📁</div><div><b>Photo और PDF Transfer</b><div class="muted">फोन की फाइलें ब्राउज़ करके कंप्यूटर पर डाउनलोड करें।</div></div></div>
+<div class="feature"><div class="ico">🔋</div><div><b>Device Information</b><div class="muted">समर्थित होने पर मॉडल और डिवाइस की जानकारी देखें।</div></div></div>
+</section>
+<section class="card">
+<h2>कनेक्ट करने के चरण</h2>
+<ol class="list">
+<li>कंप्यूटर में Chrome या Microsoft Edge खोलें।</li>
+<li>फोन में Developer Options और USB Debugging चालू रखें।</li>
+<li>डेटा केबल से फोन कंप्यूटर में जोड़ें।</li>
+<li>ऊपर Open Android Control Panel दबाएँ।</li>
+<li>Connect Device दबाकर अपना फोन चुनें।</li>
+<li>फोन पर RSA अनुमति आए तो जाँचकर Allow करें।</li>
+<li>Screen Mirroring / Scrcpy या Files विकल्प खोलें।</li>
+</ol>
+</section>
+<section class="card">
+<h2>जरूरी बातें</h2>
+<ul class="list">
+<li>केवल Chrome/Edge जैसे Chromium ब्राउज़र का उपयोग करें।</li>
+<li>वेबसाइट HTTPS पर खुलनी चाहिए।</li>
+<li>USB डेटा केबल इस्तेमाल करें, केवल चार्जिंग केबल नहीं।</li>
+<li>USB डिवाइस एक समय में एक ही ऐप/टैब इस्तेमाल कर सकता है।</li>
+<li>फोन पर आने वाली USB Debugging अनुमति केवल अपने भरोसेमंद कंप्यूटर के लिए दें।</li>
+</ul>
+<div class="warn">इस वेबसाइट में APK Install का बटन/सुविधा नहीं रखी गई है। अपने फोन में पहले से इंस्टॉल ऐप्स ही उपयोग करें।</div>
+</section>
+</div>
+<footer>Android USB Control Panel • Chrome / Edge • HTTPS required</footer>
+</main>
+</body>
+</html>
